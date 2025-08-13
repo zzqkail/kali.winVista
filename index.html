@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>webVista Desktop</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta charset=UTF-8>
+	<link rel="icon" href="favicon.png" type="image/x-icon">
+	<style>
+		/*  ------THE BULLSHIT------  */
+		#btncontain{
+			display: inline-block;
+			margin-left: 11px;
+		}
+		*{
+			-webkit-user-select: none;
+			user-select: none;
+
+		}
+	</style>
+	<!-- base css for squishy buttons -->
+	<link rel="stylesheet" href="css/symbols.css">
+	<link rel="stylesheet" href="css/colors.css">
+	<link rel="stylesheet" href="css/scenes.css">
+	<link rel="stylesheet" href="css/applayouts.css">
+
+	<!--<link class="theme" rel="stylesheet" href="css/cursed.css">-->
+
+
+	<!-- theme dependent loading -->
+	<link class="theme" rel="stylesheet" href="css/aero/controls.css">
+	<link class="theme" rel="stylesheet" href="css/aero/modules.css">
+
+	<!-- dynamic content enablers -->
+	<script type="module">
+		import { DiskManager } from './js/DiskManager.js';
+		window.dm = new DiskManager();
+	</script>
+	<script src="js/wm.js" defer></script>
+	<script src="js/themehandler.js" defer></script>
+	<script src="js/dialoghandler.js" defer></script>
+	<!--<script src="js/eventhandler.js" defer></script>-->
+	<script type="module">
+		import { Explorer } from './js/explorer.js';
+		window.explorer = new Explorer();
+	</script>
+	<script src="js/apps.js" defer></script>
+	<script src="js/hickory.js" type="module" defer></script>
+	<script src="js/screensave.js" defer></script>
+</head>
+
+<!-- BEGIN HTML -->
+<body onload="onLoadFinished()" class="luna blue">
+    <template id="base_windowframe">
+		<app class="inactive" style="left:calc(50% - 240px); top:calc(35% - 240px); width:480px; height:480px;">
+			<appheader ondblclick="window.wm.toggleMaximizeWindow(this.parentElement.id);">
+				<img src="res/icons/tray/defaultapp.png"><span>Runtime Windows Application</span>
+				<contextmenu class="hasicons">
+					<ul>
+						<li class="disabled"><img class="windowcontrols" src="res/ui/classic/restore_classic.png"><span>Restore</span></li>
+						<li class="disabled"><span>Move</span></li>
+						<li class="disabled"><span>Size</span></li>
+						<li onclick="window.wm.minimizeWindow(e.closest('app').id);"><img class="windowcontrols" src="res/ui/classic/minimize_classic.png"><span>Minimize</span></li>
+						<li onclick="window.wm.toggleMaximizeWindow(e.closest('app').id);"><img class="windowcontrols" src="res/ui/classic/maximize_classic.png"><span>Maximize</span></li>
+						<li class="divider"></li>
+						<li onclick="window.wm.closeWindow(e.closest('app').id);"><img class="windowcontrols" src="res/ui/classic/close_classic.png"><span>Close</span></li>
+					</ul>
+				</contextmenu>
+			</appheader>
+			<appcontrols>
+				<captionbutton class="min" onclick="window.wm.minimizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>
+				<captionbutton class="max" onclick="window.wm.toggleMaximizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>
+				<captionbutton class="res" onclick="window.wm.toggleMaximizeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>
+				<captionbutton class="closebtn" onclick="window.wm.closeWindow(this.parentElement.parentElement.id);"><div></div></captionbutton>
+			</appcontrols>
+			<appcontents>
+                <!-- this will be replaced with whatever should be inside this window -->
+			</appcontents>
+			<appresizers>
+				<grabber id="n" class="resize n"></grabber>
+				<grabber id="s" class="resize s"></grabber>
+				<grabber id="w" class="resize w"></grabber>
+				<grabber id="e" class="resize e"></grabber>
+				<grabber id="nw" class="resize nw"></grabber>
+				<grabber id="ne" class="resize ne"></grabber>
+				<grabber id="sw" class="resize sw"></grabber>
+				<grabber id="se" class="resize se"></grabber>
+			</appresizers>
+		</app>
+    </template>
+    <template id="base_explorer">
+		<appcontentholder class="explorer">
+			<appnavigation class="rich">
+				<ul class="navbuttons">
+					<div id="history">
+						<li name="go-previous"></li>
+						<li name="go-next"></li>
+					</div>
+					<div id="fields">
+						<li id="addressbar"><combobox><img src="res/icons/tray/folder.png"> </combobox></li>
+						<li id="searchbar"><combobox></combobox></li>
+					</div>
+				</ul>
+				<menu-popup class="viewpicker"><ul>
+					<li id="xlthumbview"><span>•</span><img src="res/ui/nav/views-menu/xlthumbs.png">Extra Large Icons</li>
+					<li id="thumbview"><span>•</span><img src="res/ui/nav/views-menu/thumbs.png">Large Icons</li>
+					<li id="iconview" class="activeView"><span>•</span><img src="res/ui/nav/views-menu/icons.png">Medium Icons</li>
+					<li id="smalliconview"><span>•</span><img src="res/ui/nav/views-menu/smallicons.png">Small Icons</li>
+					<li id="listview"><span>•</span><img src="res/ui/nav/views-menu/details.png">List</li>
+					<li id="tileview"><span>•</span><img src="res/ui/nav/views-menu/tiles.png">Tiles</li>
+				</ul></menu-popup>
+			</appnavigation>
+				<commandbarcontents>
+					<ul>
+						<li><img id="organize" src="res/ui/nav/views-bar/organize.png">Organize</li>
+						<li name="viewsmenu"><viewsicon></viewsicon>Views</li>
+						<li>Open</li>
+					</ul>
+				</commandbarcontents>
+				<sidebarcontents>
+					<div class="sidebargroup">
+						<div class="groupheader">
+							<span>Favorite Links</span>
+							<div class="collapser" style="display:none;"><span><</span></div>
+						</div>
+						<ul>
+							<li id="desktop"><img src="res/icons/tray/mydesktop.png">Desktop</li>
+							<li id="userfolder"><img src="res/icons/tray/myuserfolder.png">Gatorade</li>
+							<li id="mydocuments"><img src="res/icons/tray/mydocuments.png">Doguments</li>
+							<li id="parentfolder"><img src="res/icons/tray/folder.png"><path>Parent Folder</path></li>
+							<li id="mycomputer"><img src="res/icons/tray/mycomputer.png">Combooper</li>
+						</ul>
+					</div>
+					<div class="sidebargroup foldertree collapsed">
+						<div class="groupheader">
+							<span>Folders</span>
+							<div class="collapser"><span><</span></div>
+						</div>
+						<ul>
+						</ul>
+					</div>
+				</sidebarcontents>
+				<fscontents>
+					<items>
+					</items>
+					<contextmenu>
+						<ul>
+							<li class="submenuholder"><span>View</span>
+								<ul>
+									<li><span>Thumbnails</span></li>
+									<li><span>Tiles</span></li>
+									<li><span>Icons</span></li>
+									<li><span>List</span></li>
+								</ul>
+							</li>
+							<li class="disabled submenuholder"><span>Arrange Icons By</span></li>
+							<li><span>Refresh</span></li>
+							<li class="divider"></li>
+							<li class="disabled"><span>Paste</span></li>
+							<li class="disabled"><span>Paste Shortcut</span></li>
+							<li class="divider"></li>
+							<li class="disabled submenuholder"><span>New</span></li>
+							<li><span>Properties</span></li>
+						</ul>
+					</contextmenu>
+				</fscontents>
+				<detailsbarcontents>
+					<img id="icon" src="res/icons/folder.png">
+					<textcontent>
+						<span id="title">Folder Name</span>
+						<span id="details">Number of items</span>
+					</textcontent>
+				</detailsbarcontents>
+		</appcontentholder>
+    </template>
+
+    <template id="base_explorer_item">
+        <fsicon><icon><img src="res/icons/text.png"></icon><icontitle>Untitled Document</icontitle>
+        	<contextmenu>
+				<ul>
+					<li class="default"><span>Explore</span></li>
+					<li><span>Open</span></li>
+					<li class="disabled"><span>Search...</span></li>
+					<li class="divider"></li>
+					<li class="disabled submenuholder"><span>Send To</span></li>
+					<li class="divider"></li>
+					<li><span>Cut</span></li>
+					<li><span>Copy</span></li>
+					<li class="divider"></li>
+					<li><span>Create Shortcut</span></li>
+					<li><span>Delete</span></li>
+					<li><span>Rename</span></li>
+					<li class="divider"></li>
+					<li><span>Properties</span></li>
+				</ul>
+			</contextmenu>
+		</fsicon>
+    </template>
+
+    <template id="iexploreTemplate">
+    	<appcontentholder class="iexplore">
+            <appnavigation class="rich">
+                <ul class="appmenus">
+                    <li>File</li>
+                    <li>Edit</li>
+                    <li>View</li>
+                    <li>Favorites</li>
+                    <li>Tools</li>
+                    <li>Help</li>
+                </ul>
+                <navflag></navflag>
+                <ul class="navbuttons">
+                    <li name="go-previous" onclick='playSystemSound("start");'></li>
+                    <li name="go-next" onclick='playSystemSound("start");'></li>
+                    <li name="stopload"><img src="res/ui/nav/stop.png"></li>
+                    <li name="reload"><img src="res/ui/nav/refresh.png"></li>
+                    <li name="home"><img src="res/ui/nav/home.png"></li>
+                    <li class="divider"></li>
+                    <li><img src="res/ui/nav/search.png">Search</li>
+                    <li><img src="res/ui/nav/favorites.png">Favorites</li>
+                    <li name="history"><img src="res/ui/nav/up.png"></li>
+                </ul>
+                <ul class="addressbar">
+                    <li>Address</li>
+                    <li><combobox name="addressBar" class="addressBar"><img src="res/icons/tray/webpage.png"> </combobox></li>
+                    <li><img src="res/ui/nav/go.png">Go</li>
+                </ul>
+            </appnavigation>
+            <iframecontents>
+                <iframe class="iexploreframe" name="webview">
+                </iframe>
+            </iframecontents>
+        </appcontentholder>
+    </template>
+
+	<!------ ADD IN BACKDROP CONTAINER - FULL DESKTOP EXPERIENCE HOUSED ------>
+	<scene_desktophelper><restorefull onclick="window.wm.restoreViewport();"></restorefull><fullscreen onclick="window.wm.fullscreenViewport();"></fullscreen></scene_desktophelper>
+	<scene_holder>
+		<scene_desktop class="Gatorade" style="background-image: url('res/background/stock-wallpapers/img36.jpg');" wallpaper="res/background/stock-wallpapers/img36.jpg" screenmode="7">
+			<audio id="sound_system" src="res/sounds/startup.wav" friendlyname="System" preload="auto"></audio>
+
+			<script type="text/javascript">
+				function playSystemSound(soundname){
+					var systemAudio = document.getElementById("sound_system");
+					systemAudio.src = `res/sounds/${soundname}.wav`;
+					systemAudio.play();
+				}
+
+				async function onLoadFinished() {
+	                await window.dm.setup();
+	                window.wm.setup();
+	                window.explorer.setup();
+	                window.explorer.setupDesktop();
+	                window.apps.setup();
+
+	                playSystemSound("logon");
+					
+	                //apps.load("sol").then((app)=> {app.start()});
+					//window.iexplore.open({contents: `https://konsti.club`,});
+
+	                /*window.explorer.open("C:/WINDOWS/Resources/Themes");
+
+	                apps.load("notepad").then((app) => {
+	                    app.start({
+	                        filePath: `C:/WINDOWS/Help/Welcome.txt`,
+	                        rawHtml: true
+	                    });
+	                });*/
+				}
+			</script>
+
+			<!------ HOUSE DESKTOP ICONS ------>
+			<scene_iconspace>
+			</scene_iconspace>
+
+			<!------ CONTAINS USER WINDOWS ------>
+			<scene_windowspace>
+			</scene_windowspace>
+
+			<!------ INCLUDE TASKBAR MODULE ------>
+			<scene_shell>
+				<taskbar>
+					<startbtn class="active">
+						<contextmenu>
+							<ul>
+								<li class="default" onclick="window.explorer.open('C:/Users/All Users/Start Menu');"><span>Open</span></li>
+								<li class="disabled"><span>Explore</span></li>
+								<li class="disabled"><span>Search...</span></li>
+								<li class="disabled submenuholder"><span>Share on</span></li>
+								<li onclick="apps.load('startprops').then(app => app.start());"><span>Properties</span></li>
+								<li class="divider"></li>
+								<li class="disabled"><span>Open All Users</span></li>
+								<li class="disabled"><span>Explore All Users</span></li>
+							</ul>
+						</contextmenu>
+					</startbtn>
+					<quicklaunch>
+						<img onclick="apps.load('iexplore').then(app => app.start({contents: `http://yiffmon.com`,}));" src="res/icons/tray/iexplore.png">
+						<img onclick="apps.load('notepad').then(app => app.start({contents: ''}));" src="res/icons/tray/notepad.png">
+						<img onclick="apps.load('wmp').then((app) => {app.start({extSongName: null, extSongPath: null})});" src="res/icons/tray/wmplayer.png">
+					</quicklaunch>
+					<taskarea>
+						<!--
+							<task data-window-id="dialog1"><img src="res/icons/iexplore.png">Cartoon Network US</task>
+							<task><img src="res/icons/iexplore.png">N-Sync - Limewire</task>
+							<task data-window-id="explorer_1"><img src="res/icons/mymusic.png">My Music</task>
+						-->
+						<contextmenu>
+							<ul>
+								<li class="submenuholder"><span>Toolbars</span>
+									<ul>
+										<li><span>Links</span></li>
+										<li><span>Desktop</span></li>
+										<li><span>Quick Launch</span></li>
+										<li class="divider"></li>
+										<li><span>New Toolbar...</span></li>
+									</ul>
+								</li>
+								<li class="divider"></li>
+								<li class="disabled"><span>Cascade Windows</span></li>
+								<li class="disabled"><span>Tile Windows Horizontally</span></li>
+								<li class="disabled"><span>Tile Windows Vertically</span></li>
+								<li><span>Show the Desktop</span></li>
+								<li class="divider"></li>
+								<li onclick="apps.load('taskmgr').then(app => app.start());"><span>Task Manager</span></li>
+								<li class="divider"></li>
+								<li class="disabled"><span>Lock the Taskbar</span></li>
+								<li onclick="apps.load('startprops').then(app => app.start());"><span>Properties</span></li>
+							</ul>
+						</contextmenu>
+					</taskarea>
+					<trayarea>
+						<traycontain>
+							<img src="res/icons/tray/xptour.png">
+							<img src="res/icons/tray/sound.png" ondblclick="apps.load('sndvol32').then(app => app.start());">
+							<img src="res/icons/tray/security.png" 
+							ondblclick="dialogHandler.spawnDialog({
+								icon:'info',
+								text: 'Task Failed Successfully',
+								title:'webXP',
+								windowSize: ['auto', 'auto'],
+								buttons:[
+									['OK', (e) => window.wm.closeWindow(e.target.closest('app').id)],
+									['Cancel', () => console.log('donut')]
+								]
+							});">
+							<span id="clock"></span><script>setInterval((function(){var e=new Date,t=e.getHours(),n=t>11,r=(n?t-12:t)||12,a=""+e.getMinutes();a.length<2&&(a="0"+a);var c=r+":"+a+(n?" PM":" AM");document.getElementById("clock").innerText=c}),500);</script>
+						</traycontain>
+						<contextmenu>
+							<ul>
+								<li class="submenuholder"><span>Toolbars</span>
+									<ul>
+										<li><span>Links</span></li>
+										<li><span>Desktop</span></li>
+										<li><span>Quick Launch</span></li>
+										<li class="divider"></li>
+										<li><span>New Toolbar...</span></li>
+									</ul>
+								</li>
+								<li class="divider"></li>
+								<li><span>Adjust Date/Time</span></li>
+								<li><span>Customize Notifications...</span></li>
+								<li class="divider"></li>
+								<li class="disabled"><span>Cascade Windows</span></li>
+								<li class="disabled"><span>Tile Windows Horizontally</span></li>
+								<li class="disabled"><span>Tile Windows Vertically</span></li>
+								<li><span>Show the Desktop</span></li>
+								<li class="divider"></li>
+								<li onclick="apps.load('displayprops').then(app => app.start());"><span>Task Manager</span></li>
+								<li class="divider"></li>
+								<li class="disabled"><span>Lock the Taskbar</span></li>
+								<li onclick="apps.load('startprops').then(app => app.start());"><span>Properties</span></li>
+							</ul>
+						</contextmenu>
+					</trayarea>
+				</taskbar>
+
+				<!------ START MENU HANDLING ------>
+				<startmenu>
+					<userbar><usericon><img src="res/users/gatorade.png"><span>Gatorade</span></usericon></userbar>
+					<links>
+						<applinks>
+							<ul id="pinnedapps">
+								<li onclick="apps.load('iexplore').then(app => app.start({contents: `http://yiffmon.com`,}));"><img src="res/icons/iexplore.png"><span class="title">Internet</span><span class="name">Internet Exploder</span></li>
+								<li><img src="res/icons/outlook.png"><span class="title">E-mail</span><span class="name">Windows Mail</span></li>
+							</ul>
+							<ul id="userapps">
+								<li id="winamp"><img src="res/icons/winamp.png">Winamp</li>
+								<li id="regedit"><img src="res/icons/regedit.png">Registry Editor</li>
+								<li id="photopea"><img src="res/icons/photoshop.png">Abode Photostop</li>
+								<li id="threejs"><img src="res/icons/blender.png">Blenduh</li>
+								<li id="zuneplayer"><img src="res/icons/zune.png">Zune</li>
+								<li id="winmine"><img src="res/icons/mines.png">Minesweeper</li>
+								<li id="cmd"><img src="res/icons/cmd.png">Command Prompt</li>
+								<li id="wmp"><img src="res/icons/wmplayer.png">Windows Media Player</li>
+								<li id="minecraft"><img src="res/icons/minecraft.png">Minecraft</li>
+							</ul>
+							<ul id="allapps">
+								<li><progarrow></progarrow>All Programs
+									<ul class="submenu" id="start-programs">
+										<li><a><img src="res/icons/tray/defaults.png"><span>Set Program Access and Defaults</span></a></li>
+										<li><a><img src="res/icons/tray/catalog.png">Windows Catalog</a></li>
+										<li><a><img src="res/icons/tray/winupdate.png">Windows Update</a></li>
+										<li class="divider"></li>
+										<li class="submenuHolder"><a><img src="res/icons/tray/programgroup.png">Accessories
+											<ul class="submenu">
+												<li class="submenuHolder"><a><img src="res/icons/tray/programgroup.png">Accessibility
+													<ul class="submenu">
+														<li><a><img src="res/icons/tray/rundll.png">Accessibility Wizard</a></li>
+														<li><a><img src="res/icons/tray/rundll.png">Magnifier</a></li>
+														<li><a><img src="res/icons/tray/rundll.png">Narrator</a></li>
+														<li><a><img src="res/icons/tray/rundll.png">On-Screen Keyboard</a></li>
+														<li><a><img src="res/icons/tray/rundll.png">Utility Manager</a></li>
+													</ul>
+												</a></li>
+												<li class="submenuHolder"><a><img src="res/icons/tray/programgroup.png">Communications
+													<ul class="submenu">
+														<li><a><img src="res/icons/tray/rundll.png"><span>HyperTerminal</span></a></li>
+														<li><a><img src="res/icons/tray/rundll.png"><span>Network Connections</span></a></li>
+														<li><a><img src="res/icons/tray/rundll.png"><span>Network Setup Wizard</span></a></li>
+														<li><a><img src="res/icons/tray/rundll.png"><span>New Connection Wizard</span></a></li>
+														<li><a><img src="res/icons/tray/rundll.png"><span>Remote Desktop Connection</span></a></li>
+														<li><a><img src="res/icons/tray/rundll.png"><span>Wireless Network Setup Wizard</span></a></li>
+													</ul>
+												</a></li>
+												<li class="submenuHolder"><a><img src="res/icons/tray/programgroup.png">Entertainment
+													<ul class="submenu">
+														<li><a><img src="res/icons/tray/sound.png">Sound Recorder</a></li>
+														<li id="sndvol32" class="new"><a><img src="res/icons/tray/sndvol.png">Volume Control</a></li>
+														<li id="wmp" data="{extSongName: null, extSongPath: null}" class="new"><a><img src="res/icons/tray/wmplayer.png">Windows Media Player</a></li>
+													</ul>
+												</a></li>
+												<li class="submenuHolder"><a><img src="res/icons/tray/programgroup.png">System Tools
+													<ul class="submenu">
+														<li><a><img src="res/icons/tray/rundll.png">Backup</a></li>
+														<li><a><img src="res/icons/tray/charmap.png">Character Map</a></li>
+														<li><a><img src="res/icons/tray/diskclean.png">Disk Cleanup</a></li>
+														<li><a><img src="res/icons/tray/defrag.png">Disk Defragmenter</a></li>
+														<li><a><img src="res/icons/tray/rundll.png">Files and Settings Transfer Wizard</a></li>
+														<li onclick="window.explorer.open('C:/WINDOWS/Tasks');" class="new"><a><img src="res/icons/tray/tasks.png">Scheduled Tasks</a></li>
+														<li><a><img src="res/icons/tray/security.png">Security Center</a></li>
+														<li><a><img src="res/icons/tray/rundll.png">System Information</a></li>
+														<li><a><img src="res/icons/tray/rundll.png">System Restore</a></li>
+													</ul>
+												</a></li>
+												<li id="calc" class="new"><a><img src="res/icons/tray/calc.png">Calculator</a></li>
+												<li id="cmd" class="new"><a><img src="res/icons/tray/cmd.png">Command Prompt</a></li>
+												<li id="notepad" data="{contents: `dogs`}," class="new"><a><img src="res/icons/tray/notepad.png">Notepad</a></li>
+												<li id="mspaint" class="new"><a><img src="res/icons/tray/mspaint.png">Paint</a></li>
+												<li><a><img src="res/icons/tray/xptour.png">Tour Windows XP</a></li>
+												<li onclick="window.explorer.open('');" class="new"><a><img src="res/icons/tray/explorer.png">Windows Explorer</a></li>
+												<li><a><img src="res/icons/tray/wordpad.png">WordPad</a></li>
+											</ul>
+										</a></li>
+										<li class="submenuHolder"><a><img src="res/icons/tray/programgroup.png">Games
+											<ul class="submenu">
+												<li><a><img src="res/icons/tray/freecell.png">FreeCell</a></li>
+												<li><a><img src="res/icons/tray/hearts.png">Hearts</a></li>
+												<li id="minecraft" class="new"><a><img src="res/icons/tray/minecraft.png">Minecraft</a></li>
+												<li id="winmine" class="new"><a><img src="res/icons/tray/mines.png">Minesweeper</a></li>
+												<li id="sol" class="new"><a><img src="res/icons/tray/solitaire.png">Solitaire</a></li>
+												<li><a><img src="res/icons/tray/spider.png">Spider Solitaire</a></li>
+											</ul>
+										</a></li>
+										<li class="submenuHolder"><a><img src="res/icons/tray/programgroup.png">Startup
+											<ul id="start-programs-startup" class="submenu">
+												<li class="empty"><a><img src="res/icons/tray/empty.png">(Empty)</a></li>
+											</ul>
+										</a></li>
+										<li id="iexplore" data="{contents: `res/sites/altavista.html`}" class="new"><a><img src="res/icons/tray/iexplore.png">Internet Explorer</a></li>
+										<li><a><img src="res/icons/tray/outlook.png">Outlook Express</a></li>
+										<li id="wmp" data="{extSongName: null, extSongPath: null}" class="new"><a><img src="res/icons/tray/wmplayer.png">Windows Media Player</a></li>
+										<li><a><img src="res/icons/tray/messenger.png">Windows Messenger</a></li>
+										<li><a><img src="res/icons/tray/moviemaker.png">Windows Movie Maker</a></li>
+										<li id="threejs" class="new"><a><img src="res/icons/tray/blender.png">Blenduh</a></li>
+										<li id="photopea" class="new"><a><img src="res/icons/tray/photoshop.png">Abode Photostop</a></li>
+										<li id="visualstudio" class="new"><a><img src="res/icons/tray/visualstudio.png">Microsoft Visual Studio</a></li>
+										<li id="vr6" class="new"><a><img src="res/icons/tray/vr6.png">Yiff.Systems Visual Rubic 6.0 Enterprise</a></li>
+										<li id="devcpp" class="new"><a><img src="res/icons/tray/devcpp.png">Dev C++</a></li>
+										<li id="desktoppet" class="new"><a><img src="res/icons/tray/toonboop.png">Desktop Buddy</a></li>
+									</ul>
+								</li>
+							</ul>
+						</applinks>
+						<syslinks>
+							<ul id="syslocations">
+								<li onclick="window.explorer.open('C:/Users/Gatorade');">Gatorade</li>
+								<li onclick="window.explorer.open('C:/Users/Gatorade/Documents');">Doguments</li>
+
+								<li onclick="window.explorer.open('C:/Users/Gatorade/Pictures');">Pictures</li>
+								<li onclick="window.explorer.open('C:/Users/Gatorade/Music');">Music</li>
+								<li onclick="window.explorer.open('C:/Users/Gatorade/Games');">Games</li>
+								
+							</ul>
+							<ul id="settings">
+								<li>Recent Items</li>
+								<li onclick="window.explorer.open('');">Combooper</li>
+								<li>Network</li>
+								<li>Connect To</li>
+							</ul>
+							<ul id="support">
+								<li id="control">Control Panel</li>
+								<li>Default Programs</li>
+								<li id="help">Help and About</li>
+							</ul>
+						</syslinks>
+					</links>
+					<poweropt>
+						<input id="searchbox" type="text" name="searchbox" placeholder="Start Search"></input>
+						<powercontain><btncontain onclick="isActive = true; runScreensaver();"><softbutton class="yellow shutdown"></softbutton></btncontain>
+						<btncontain onclick="window.location.href = 'logon.html';"><softbutton class="gray logoff"></softbutton></btncontain><btncontain onclick="window.wm.openPowerOptions();"><softbutton class="gray logoff"></softbutton></btncontain></powercontain>
+					</poweropt>
+				</startmenu>
+			</scene_shell>
+			<contextmenu>
+				<ul>
+					<li class="submenuholder disabled"><span>Arrange Icons By</span></li>
+					<li onclick="window.explorer.setupDesktop();"><span>Refresh</span></li>
+					<li class="divider"></li>
+					<li class="disabled"><span>Paste</span></li>
+					<li class="disabled"><span>Paste Shortcut</span></li>
+					<li class="divider"></li>
+					<li class="submenuholder disabled"><span>New</span></li>
+					<li class="divider"></li>
+					<li onclick="apps.load('displayprops').then(app => app.start());"><span>Properties</span></li>
+				</ul>
+			</contextmenu>
+		</scene_desktop>
+		<scene_logon style="display: none;">
+			<logontop></logontop>
+				<logonmid>
+					<left>
+						<leftcontain>
+							<img src="res/ui/logonlogo.png"><br><br><br><br>
+							<span>To begin, click on a snout</span>
+						</leftcontain>
+					</left>
+					<right>
+						<rightcontain>
+							<user><a href="gatorade desktop.html"><usericon><img src="res/users/gatorade.png"><span>Gatorade</span></usericon></a></user>
+							<user><a href="hickory desktop.html"><usericon><img src="res/users/hickory.png"><span>Hickory</span></usericon></a></user>
+							<user><a href="konsti desktop.html"><usericon><img src="res/users/konsti2.png"><span>Konsti</span></usericon></a></user>
+						</rightcontain>
+					</right>
+				</logonmid>
+			<logonbtm>
+				<p>After you log on, you can explore and customize. <br> Look around through files and tinker with the apps!</p>
+				<btncontain onclick="window.wm.openPowerOptions();"><softbutton class="red shutdown"><span>Turn off combooper</span></softbutton></btncontain>
+			</logonbtm>
+		</scene_logon>
+		<scene_overlay class="inactive">
+			<actionbox>
+				<act_heading><span>Turn off combooper</span></act_heading>
+					<div id="btncontain">
+						<powerbtn><softbutton class="yellow"><img src="res/symbols/standby.png"></softbutton><span>Stand By</span></powerbtn>
+						<powerbtn><softbutton class="red" onclick="window.location.href = 'about:home';"><img src="res/symbols/shutdown.png"></softbutton><span>Turn Off</span></powerbtn>
+						<powerbtn><softbutton class="green" onclick="window.location.href = '../webxp/preboot.html';"><img src="res/symbols/restart.png"></softbutton><span>Restart</span></powerbtn>
+					</div>
+				<footing><winbutton onclick="window.wm.closePowerOptions();"><btnopt>Cancel</btnopt></winbutton></footing>
+			</actionbox>
+		</scene_overlay>
+		<scene_screensaver>
+			<img id="winlogo" src="res/ui/screensave.png">
+			<img id="swoosh" src="res/ui/swoosh.gif">
+		</scene_screensaver>
+		<scene_bsod>
+			<pre>
+
+A problem has been detected and WebXP has been shut down to prevent damage
+to your computer.
+
+The problem seems to be caused by the following file: UXTHEME.DLL
+
+ILLEGAL_UXSTYLE_INPUT_VALUE
+
+If this is the first time you've seen this Stop error screen,
+refresh your browser tab. If this screen appears again, follow
+these steps:
+
+Check to make sure any new hardware or software is properly installed.
+If this is a new installation, ask Konstidog or your browser vendor
+for any WebXP modifications you might need.
+
+If problems continue, disable or remove any newly installed hardware
+or software. Disable BIOS memory options such as chaching or shadowing.
+If you need to use Safe Mode to remove or disable components, refresh
+your browser tab, press F8 to select Advanced Startup Options, and then
+select Safe Mode.
+
+Technical information:
+
+*** STOP: 0x00000069 (0xFD3094C2,0x00000001,0xFBFE7617,0x00000000)
+
+
+*** UXTHEME.DLL - Address FDF23422 base at FDF24000, DateStamp 3d6dd67c
+			</pre>
+		</scene_bsod>
+	</scene_holder>
+</body>
+</html>
